@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlackBox Marketplace</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(black, #050505);
+            color: #00ff9c;
+            font-family: "Courier New", monospace;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #00ff9c;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 0.95em;
+        }
+
+        .market-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background: #111;
+            border: 1px solid #00ff7f33;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            border-color: #00ff7f66;
+            box-shadow: 0 0 25px rgba(0, 255, 127, 0.2), inset 0 0 15px rgba(0, 255, 127, 0.05);
+        }
+
+        .product-img-wrapper {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+            background: #0a0a0a;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-img {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .product-title h3 {
+            font-size: 1.05em;
+            color: #00ff9c;
+            margin: 0;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        .price {
+            background: #00ff7f22;
+            color: #00ff7f;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9em;
+            white-space: nowrap;
+            border: 1px solid #00ff7f33;
+        }
+
+        .product-id {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85em;
+            color: #888;
+            padding: 6px 10px;
+            background: #0a0a0a;
+            border-radius: 4px;
+            border: 1px solid #00ff7f22;
+        }
+
+        .copy-icon {
+            cursor: pointer;
+            color: #00ff7f;
+            transition: all 0.2s;
+            font-size: 1.1em;
+        }
+
+        .copy-icon:hover {
+            color: #00ffff;
+            transform: scale(1.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #0a0a0a;
+            border-radius: 6px;
+            border: 1px solid #00ff7f22;
+        }
+
+        .user-img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #00ff7f33;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+        }
+
+        .username {
+            font-size: 0.9em;
+            color: #00ff9c;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .time {
+            font-size: 0.8em;
+            color: #666;
+            margin: 0;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .purchase {
+            flex: 1;
+            background: #00ff7f22;
+            color: #00ff9c;
+            border: 1px solid #00ff7f44;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .purchase:hover {
+            background: #00ff7f33;
+            box-shadow: 0 0 12px rgba(0, 255, 127, 0.3);
+            border-color: #00ff7f;
+        }
+
+        .info-btn {
+            flex: 1;
+            background: transparent;
+            color: #888;
+            border: 1px solid #44444466;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .info-btn:hover {
+            color: #00ff9c;
+            border-color: #00ff7f44;
+            background: #00ff7f11;
+        }
+
+        .info-dialog {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 10, 0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .info-dialog.active {
+            display: flex;
+        }
+
+        .info-content {
+            background: #111;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 100%;
+            border: 1px solid #00ff7f33;
+            box-shadow: 0 0 30px rgba(0, 255, 127, 0.2);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .info-content h2 {
+            color: #00ff9c;
+            margin-bottom: 12px;
+            font-size: 1.3em;
+        }
+
+        .info-content p {
+            color: #aaa;
+            margin: 8px 0;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .close-btn {
+            display: inline-block;
+            margin-top: 15px;
+            background: #00ff7f22;
+            color: #00ff9c;
+            border: 1px solid #00ff7f44;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85em;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #00ff7f33;
+            box-shadow: 0 0 12px rgba(0, 255, 127, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .market-container {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+
+            .product-img-wrapper {
+                height: 180px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .market-container {
+                grid-template-columns: 1fr;
+            }
+
+            .product-info {
+                padding: 12px;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>BlackBox Marketplace</h1>
+    <p>Browse developer tools curated by the community</p>
+</div>
+
+<div class="market-container" id="marketContainer"></div>
+
+<!-- Info Dialogs Container -->
+<div id="dialogs"></div>
+
+<script>
+
+    const products = [
+        {
+            id: "P001",
+            name: "Tech god V11",
+            price: "$129",
+            image: "/Tools/tech.png",
+            username: "Alex Morgan",
+            userImage: "https://i.postimg.cc/wvd6PgzV/IMG-20251020-WA0213.jpg",
+            time: "2 days ago",
+            description: "Smart AI backpack with adaptive padding and charging dock. Perfect for developers on the go."
+        },
+        {
+    id: "P002",
+    name: "Quantum Smart Bag",
+    price: "$110",
+    image: "https://i.postimg.cc/5NdDfhJJ/32cc97ade8556dcbb2f4e0191a5a6334.jpg",
+    username: "Olivia Trent",
+    userImage: "https://via.placeholder.com/40x40/00ff7f/0a0a0a?text=OT",
+    time: "3 days ago",
+    description: "Solar-powered travel tech bag with location tracking and built-in power bank."
+},
+            
+        {
+            id: "P003",
+            name: "CyberSmart Watch",
+            price: "$90",
+            image: "https://via.placeholder.com/400x200/00ff9c/0a0a0a?text=Smart+Watch",
+            username: "John Reed",
+            userImage: "https://via.placeholder.com/40x40/00ff7f/0a0a0a?text=JR",
+            time: "5 hours ago",
+            description: "Neon OLED smartwatch with AI assistant integration and developer dashboard."
+        },
+        {
+    id: "P002",
+    name: "Quantum Smart Bag",
+    price: "$110",
+    image: "https://i.postimg.cc/5NdDfhJJ/32cc97ade8556dcbb2f4e0191a5a6334.jpg",
+    username: "Olivia Trent",
+    userImage: "https://via.placeholder.com/40x40/00ff7f/0a0a0a?text=OT",
+    time: "3 days ago",
+    description: "Solar-powered travel tech bag with location tracking and built-in power bank."
+},
+        {
+            id: "P004",
+            name: "Neural Earbuds",
+            price: "$75",
+            image: "https://via.placeholder.com/400x200/00ff9c/0a0a0a?text=Earbuds",
+            username: "Sophia White",
+            userImage: "https://via.placeholder.com/40x40/00ff7f/0a0a0a?text=SW",
+            time: "1 week ago",
+            description: "Noise-canceling neural chip earbuds with low-latency audio processing."
+        },
+        {
+            id: "P005",
+            name: "OptiLens AR Glasses",
+            price: "$250",
+            image: "https://via.placeholder.com/400x200/00ff9c/0a0a0a?text=AR+Glasses",
+            username: "Ethan Vale",
+            userImage: "https://via.placeholder.com/40x40/00ff7f/0a0a0a?text=EV",
+            time: "4 days ago",
+            description: "AR glasses with live translation, navigation, and developer API access."
+        },
+        {
+            id: "P006",
+            name: "Neon VR Kit",
+            price: "$220",
+            image: "https://via.placeholder.com/400x200/00ff9c/0a0a0a?text=VR+Kit",
+            username: "Mia Stone",
+            userImage: "https://via.placeholder.com/40x40/00ff7f/0a0a0a?text=MS",
+            time: "1 day ago",
+            description: "Immersive neon VR experience kit with spatial audio and tracking."
+        }
+    ];
+
+    const marketContainer = document.getElementById('marketContainer');
+    const dialogsContainer = document.getElementById('dialogs');
+
+    function createProductCard(product) {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+            <div class="product-img-wrapper">
+                <img src="${product.image}" class="product-img" alt="${product.name}">
+            </div>
+            <div class="product-info">
+                <div class="product-header">
+                    <div class="product-title">
+                        <h3>${product.name}</h3>
+                    </div>
+                    <span class="price">${product.price}</span>
+                </div>
+                
+                <div class="product-id">
+                    <span>#${product.id}</span>
+                    <span class="copy-icon" onclick="copyToClipboard('${product.id}')" title="Copy ID">📋</span>
+                </div>
+                
+                <div class="user-info">
+                    <img src="${product.userImage}" class="user-img" alt="${product.username}">
+                    <div class="user-details">
+                        <p class="username">${product.username}</p>
+                        <p class="time">${product.time}</p>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button class="purchase" onclick="alert('Purchase functionality coming soon!')">Unlock 🔓</button>
+                    <button class="info-btn" onclick="showInfo('${product.id}')">Info</button>
+                </div>
+                
+                <div class="buttons">
+                    <button class="purchase" onclick="alert('Purchase functionality coming soon!')">Download 📥</button>
+                
+                </div>
+            </div>
+        `;
+        return card;
+    }
+
+    function createInfoDialog(product) {
+        const dialog = document.createElement('div');
+        dialog.id = `info-${product.id}`;
+        dialog.className = 'info-dialog';
+        dialog.innerHTML = `
+            <div class="info-content">
+                <h2>${product.name}</h2>
+                <p><strong>ID:</strong> #${product.id}</p>
+                <p><strong>Price:</strong> ${product.price}</p>
+                <p><strong>Description:</strong></p>
+                <p>${product.description}</p>
+                <p><strong>By:</strong> ${product.username}</p>
+                <button class="close-btn" onclick="closeInfo('${product.id}')">Close</button>
+            </div>
+        `;
+        return dialog;
+    }
+
+    function showInfo(productId) {
+        const dialog = document.getElementById(`info-${productId}`);
+        if (dialog) {
+            dialog.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function closeInfo(productId) {
+        const dialog = document.getElementById(`info-${productId}`);
+        if (dialog) {
+            dialog.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            alert(`Copied: ${text}`);
+        });
+    }
+
+    // Close dialog when clicking outside
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('info-dialog')) {
+            e.target.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    });
+
+    // Render products
+    products.forEach(product => {
+        marketContainer.appendChild(createProductCard(product));
+        dialogsContainer.appendChild(createInfoDialog(product));
+    });
+</script>
+
+</body>
+</html>
